@@ -1,1 +1,87 @@
-inde
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieHub - Discover Movies</title>
+<meta name="description" content="Discover movies, read details and find legal streaming options on MovieHub.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:22px 6%;background:#080808;border-bottom:1px solid #a67c32}
+.logo{color:#e9b94f;font-size:28px;font-weight:bold}
+.hero{text-align:center;padding:65px 15px 35px}
+h1{font-size:42px;margin:0 0 12px;color:#e9b94f}
+.hero p{color:#bbb}
+.search{display:flex;max-width:550px;margin:25px auto;gap:8px}
+input{flex:1;min-width:0;padding:15px;border:1px solid #555;border-radius:7px;background:#222;color:white}
+button{padding:14px 20px;border:0;border-radius:7px;background:#d9a441;color:#111;font-weight:bold;cursor:pointer}
+main{padding:20px 6%}
+h2{color:#e9b94f}
+#movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:20px}
+.movie{background:#1c1c1c;border-radius:10px;overflow:hidden;padding-bottom:14px}
+.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#333}
+.movie h3,.movie p{padding:0 10px}
+.movie p{color:#aaa;font-size:13px}
+.movie a{display:inline-block;margin:0 10px;color:#e9b94f}
+footer{text-align:center;padding:30px;color:#888}
+</style>
+</head>
+<body>
+<header><div class="logo">MOVIEHUB</div></header>
+<section class="hero">
+<h1>Discover Movies</h1>
+<p>Explore films and find where to watch them legally.</p>
+<div class="search">
+<input id="query" placeholder="Search your favourite movie...">
+<button onclick="searchMovies()">Search</button>
+</div>
+</section>
+<main>
+<h2>Popular Movies</h2>
+<div id="movies">Loading movies...</div>
+</main>
+<footer>© 2026 MovieHub | Discover. Explore. Watch Legally.</footer>
+<script>
+const API="https://api.themoviedb.org/3";
+const IMAGE="https://image.tmdb.org/t/p/w500";
+const API_KEY="YOUR_TMDB_API_KEY";
+
+async function loadMovies(path){
+const box=document.getElementById("movies");
+box.innerHTML="Loading...";
+try{
+const response=await fetch(API+path,{
+headers:{Authorization:"Bearer "+API_KEY,
+"Content-Type":"application/json"}
+});
+if(!response.ok) throw new Error("API error");
+const data=await response.json();
+box.innerHTML="";
+data.results.forEach(movie=>{
+const card=document.createElement("div");
+card.className="movie";
+const image=movie.poster_path?IMAGE+movie.poster_path:"";
+card.innerHTML=`
+<img src="${image}" alt="Movie poster">
+<h3></h3><p></p>
+<a href="https://www.justwatch.com/" target="_blank" rel="noopener">Find legal streaming</a>`;
+card.querySelector("h3").textContent=movie.title;
+card.querySelector("p").textContent=(movie.release_date||"Release date unavailable")+" • Rating "+(movie.vote_average||"N/A");
+box.appendChild(card);
+});
+}catch(error){box.textContent="Could not load movies. Check your API key and internet connection."}
+}
+function searchMovies(){
+const q=document.getElementById("query").value.trim();
+if(q)loadMovies("/search/movie?query="+encodeURIComponent(q));
+else loadMovies("/movie/popular");
+}
+document.getElementById("query").addEventListener("keydown",e=>{
+if(e.key==="Enter")searchMovies();
+});
+loadMovies("/movie/popular");
+</script>
+</body>
+</html>
